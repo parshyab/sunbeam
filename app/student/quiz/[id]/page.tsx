@@ -7,6 +7,7 @@ import { Button, Card, PageShell } from "@/components/ui";
 import { useStore, STUDENT_ID } from "@/lib/store";
 import { makeId, DIFFICULTY_LABEL } from "@/lib/seed";
 import { Attempt } from "@/lib/types";
+import { evidenceFromAttempt } from "@/lib/knowledge/evidence";
 import { IconClock, IconChevronLeft, IconChevronRight } from "@/components/icons";
 
 function fmt(ms: number) {
@@ -26,6 +27,7 @@ function QuizRunner() {
   const setDraft = useStore((s) => s.setDraft);
   const clearDraft = useStore((s) => s.clearDraft);
   const addAttempt = useStore((s) => s.addAttempt);
+  const ingestLearningEvidence = useStore((s) => s.ingestLearningEvidence);
 
   const total = quiz?.questions.length ?? 0;
   // Stable fallback start time for a brand-new attempt (before a draft is stored).
@@ -88,6 +90,8 @@ function QuizRunner() {
       submittedAt: Date.now(),
     };
     addAttempt(attempt);
+    const evidenceRows = evidenceFromAttempt(attempt, quiz, STUDENT_ID);
+    if (evidenceRows.length) ingestLearningEvidence(evidenceRows);
     clearDraft(quizId);
     router.replace(`/student/quiz/${quiz.id}/result?attempt=${attempt.id}`);
   }

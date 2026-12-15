@@ -8,6 +8,7 @@ import { DIFFICULTY_LABEL } from "@/lib/seed";
 import { useToast } from "@/components/Toast";
 import { useRouter } from "next/navigation";
 import { IconPlus, IconAlert, IconEdit, IconTrash } from "@/components/icons";
+import { approvedConcepts, approvedRelationships } from "@/lib/knowledge/curriculum";
 
 function TeacherDashboard() {
   const router = useRouter();
@@ -70,6 +71,15 @@ function TeacherDashboard() {
             description="Master switch for the whole class. Students also need parent consent."
           />
           <Toggle
+            checked={settings.whiteboardEnabled ?? true}
+            onChange={(v) => {
+              setSettings({ whiteboardEnabled: v });
+              push(v ? "AI Whiteboard enabled" : "AI Whiteboard disabled", v ? "success" : "warning");
+            }}
+            label="AI Whiteboard available to students"
+            description="Interactive visual lessons with voice. Still respects test mode and parent consent."
+          />
+          <Toggle
             checked={settings.testMode}
             onChange={(v) => {
               setSettings({ testMode: v });
@@ -79,6 +89,18 @@ function TeacherDashboard() {
             description="During tests, the AI tutor is disabled for everyone."
           />
         </div>
+      </Card>
+
+      <Card className="mb-6 p-5">
+        <Eyebrow>Curriculum knowledge graph</Eyebrow>
+        <p className="mb-2 text-sm text-[var(--muted)]">
+          {approvedConcepts().length} approved concepts · {approvedRelationships().length} relationships · Class 8
+          NCERT-aligned.
+        </p>
+        <p className="text-xs text-[var(--muted-2)]">
+          Student mastery updates from quiz and whiteboard concept checks. AI-generated relationships require teacher
+          approval before inclusion (all seed data is pre-approved).
+        </p>
       </Card>
 
       <Eyebrow>Quizzes</Eyebrow>

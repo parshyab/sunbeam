@@ -16,6 +16,7 @@ import {
   IconChat,
   IconBook,
   IconPlus,
+  IconTarget,
 } from "./icons";
 
 type NavItem = { href: string; label: string; icon: (p: { size?: number }) => ReactNode };
@@ -24,6 +25,8 @@ const NAV: Record<Role, NavItem[]> = {
   student: [
     { href: "/student", label: "Dashboard", icon: IconGraduation },
     { href: "/student/progress", label: "Progress", icon: IconChart },
+    { href: "/student/knowledge-graph", label: "Knowledge Graph", icon: IconTarget },
+    { href: "/student/whiteboard", label: "AI Whiteboard", icon: IconBook },
     { href: "/student/ask", label: "Ask AI", icon: IconChat },
   ],
   teacher: [
