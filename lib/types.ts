@@ -72,6 +72,7 @@ export interface ParentConsent {
 export interface Settings {
   aiEnabled: boolean; // teacher master switch
   testMode: boolean; // exam mode: disables AI tutor
+  whiteboardEnabled: boolean; // teacher master switch for AI whiteboard
 }
 
 export interface TutorAlert {

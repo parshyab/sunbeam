@@ -6,12 +6,14 @@ import { Toggle } from "@/components/Toggle";
 import { useToast } from "@/components/Toast";
 import { useStore, STUDENT_ID } from "@/lib/store";
 import { chapterStats, overallAccuracy } from "@/lib/progress";
+import { conceptById } from "@/lib/knowledge/curriculum";
 import { IconShieldUser } from "@/components/icons";
 
 function ParentView() {
   const consent = useStore((s) => s.consent);
   const setConsent = useStore((s) => s.setConsent);
   const attempts = useStore((s) => s.attempts);
+  const conceptMasteries = useStore((s) => s.conceptMasteries);
   const quizzes = useStore((s) => s.quizzes);
   const push = useToast((s) => s.push);
 
@@ -50,6 +52,24 @@ function ParentView() {
             <Badge tone="green">AI access: Allowed</Badge>
           ) : (
             <Badge tone="gray">AI access: Not allowed (default)</Badge>
+          )}
+        </div>
+      </Card>
+
+      <Card className="mb-6 p-5">
+        <div className="mb-2 text-sm font-semibold">Concept progress</div>
+        <div className="flex flex-wrap gap-2">
+          {conceptMasteries.filter((m) => m.masteryScore !== null && m.status === "mastered").length === 0 ? (
+            <span className="text-sm text-[var(--muted)]">No mastery data yet — quizzes update the Knowledge Graph.</span>
+          ) : (
+            conceptMasteries
+              .filter((m) => m.status === "mastered")
+              .slice(0, 6)
+              .map((m) => (
+                <Badge key={m.conceptId} tone="green">
+                  {conceptById(m.conceptId)?.name ?? m.conceptId} · {m.masteryScore}%
+                </Badge>
+              ))
           )}
         </div>
       </Card>

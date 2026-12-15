@@ -11,6 +11,9 @@ import {
   TutorAlert,
   User,
 } from "./types";
+import type { LearningEvidence, LearningRecommendation, MasteryHistoryEntry, StudentConceptMastery } from "./knowledge/types";
+import { ingestEvidenceBatch, type KnowledgeStateSlice } from "./knowledge/sync";
+import type { WhiteboardMessage, WhiteboardSession, WhiteboardSnapshot } from "./whiteboard/types";
 import { questionsBy, makeId } from "./seed";
 
 export const STUDENT_ID = "aarav";
@@ -129,6 +132,15 @@ interface SunbeamState {
   alerts: TutorAlert[];
   drafts: Record<string, QuizDraft>;
 
+  learningEvidence: LearningEvidence[];
+  conceptMasteries: StudentConceptMastery[];
+  masteryHistory: MasteryHistoryEntry[];
+  recommendations: LearningRecommendation[];
+
+  whiteboardSessions: WhiteboardSession[];
+  whiteboardSnapshots: WhiteboardSnapshot[];
+  whiteboardMessages: WhiteboardMessage[];
+
   setHydrated: (v: boolean) => void;
   login: (role: Role) => void;
   logout: () => void;
@@ -138,6 +150,12 @@ interface SunbeamState {
   deleteQuiz: (id: string) => void;
 
   addAttempt: (attempt: Attempt) => void;
+  ingestLearningEvidence: (rows: LearningEvidence[]) => void;
+  setRecommendations: (rows: LearningRecommendation[]) => void;
+  upsertWhiteboardSession: (session: WhiteboardSession) => void;
+  deleteWhiteboardSession: (id: string) => void;
+  saveWhiteboardSnapshot: (snapshot: WhiteboardSnapshot) => void;
+  addWhiteboardMessage: (msg: WhiteboardMessage) => void;
 
   setConsent: (aiAllowed: boolean) => void;
   setSettings: (patch: Partial<Settings>) => void;
@@ -159,9 +177,16 @@ export const useStore = create<SunbeamState>()(
       quizzes: INITIAL_QUIZZES,
       attempts: INITIAL_ATTEMPTS,
       consent: { studentId: STUDENT_ID, aiAllowed: false },
-      settings: { aiEnabled: true, testMode: false },
+      settings: { aiEnabled: true, testMode: false, whiteboardEnabled: true },
       alerts: [],
       drafts: {},
+      learningEvidence: [],
+      conceptMasteries: [],
+      masteryHistory: [],
+      recommendations: [],
+      whiteboardSessions: [],
+      whiteboardSnapshots: [],
+      whiteboardMessages: [],
 
       setHydrated: (v) => set({ hydrated: v }),
 
@@ -179,6 +204,44 @@ export const useStore = create<SunbeamState>()(
       deleteQuiz: (id) => set((s) => ({ quizzes: s.quizzes.filter((q) => q.id !== id) })),
 
       addAttempt: (attempt) => set((s) => ({ attempts: [attempt, ...s.attempts] })),
+
+      ingestLearningEvidence: (rows) =>
+        set((s) => {
+          const studentId = rows[0]?.studentId ?? STUDENT_ID;
+          const slice: KnowledgeStateSlice = {
+            learningEvidence: s.learningEvidence,
+            conceptMasteries: s.conceptMasteries,
+            masteryHistory: s.masteryHistory,
+            recommendations: s.recommendations,
+          };
+          return ingestEvidenceBatch(studentId, slice, rows);
+        }),
+
+      setRecommendations: (rows) => set({ recommendations: rows }),
+
+      upsertWhiteboardSession: (session) =>
+        set((s) => {
+          const rest = s.whiteboardSessions.filter((x) => x.id !== session.id);
+          return { whiteboardSessions: [session, ...rest] };
+        }),
+
+      deleteWhiteboardSession: (id) =>
+        set((s) => ({
+          whiteboardSessions: s.whiteboardSessions.filter((x) => x.id !== id),
+          whiteboardSnapshots: s.whiteboardSnapshots.filter((x) => x.sessionId !== id),
+          whiteboardMessages: s.whiteboardMessages.filter((x) => x.sessionId !== id),
+        })),
+
+      saveWhiteboardSnapshot: (snapshot) =>
+        set((s) => {
+          const rest = s.whiteboardSnapshots.filter(
+            (x) => !(x.sessionId === snapshot.sessionId && x.sequenceNumber === snapshot.sequenceNumber)
+          );
+          return { whiteboardSnapshots: [snapshot, ...rest].slice(0, 200) };
+        }),
+
+      addWhiteboardMessage: (msg) =>
+        set((s) => ({ whiteboardMessages: [...s.whiteboardMessages, msg] })),
 
       setConsent: (aiAllowed) => set({ consent: { studentId: STUDENT_ID, aiAllowed } }),
       setSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
@@ -206,9 +269,16 @@ export const useStore = create<SunbeamState>()(
           quizzes: seedQuizzes(),
           attempts: seedAttempts(seedQuizzes()),
           consent: { studentId: STUDENT_ID, aiAllowed: false },
-          settings: { aiEnabled: true, testMode: false },
+          settings: { aiEnabled: true, testMode: false, whiteboardEnabled: true },
           alerts: [],
           drafts: {},
+          learningEvidence: [],
+          conceptMasteries: [],
+          masteryHistory: [],
+          recommendations: [],
+          whiteboardSessions: [],
+          whiteboardSnapshots: [],
+          whiteboardMessages: [],
         }),
     }),
     {
@@ -222,6 +292,13 @@ export const useStore = create<SunbeamState>()(
         settings: s.settings,
         alerts: s.alerts,
         drafts: s.drafts,
+        learningEvidence: s.learningEvidence,
+        conceptMasteries: s.conceptMasteries,
+        masteryHistory: s.masteryHistory,
+        recommendations: s.recommendations,
+        whiteboardSessions: s.whiteboardSessions,
+        whiteboardSnapshots: s.whiteboardSnapshots,
+        whiteboardMessages: s.whiteboardMessages,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);
