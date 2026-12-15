@@ -6,8 +6,8 @@ import { useStore, DEMO_USERS } from "@/lib/store";
 import { Role } from "@/lib/types";
 import { Hydrated } from "@/components/Hydrated";
 import { Card } from "@/components/ui";
+import { SchoolLogo } from "@/components/Logo";
 import {
-  LogoMark,
   IconGraduation,
   IconChalkboard,
   IconShieldUser,
@@ -48,10 +48,7 @@ function Login() {
     <main className="flex flex-1 items-center justify-center px-4 py-12">
       <div className="w-full max-w-3xl">
         <div className="mb-10 text-center">
-          <div className="mx-auto mb-5 inline-flex items-center gap-2.5 text-[var(--primary)]">
-            <LogoMark size={40} />
-            <span className="text-2xl font-semibold tracking-tight text-[var(--foreground)]">Sunbeam</span>
-          </div>
+          <SchoolLogo variant="hero" className="mx-auto mb-5" priority />
           <h1 className="text-xl font-medium text-[var(--foreground)]">AI Learning Platform</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">Class 8 · Maths &amp; Science</p>
         </div>

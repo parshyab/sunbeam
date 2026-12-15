@@ -7,8 +7,8 @@ import { useStore } from "@/lib/store";
 import { Role } from "@/lib/types";
 import { Hydrated } from "./Hydrated";
 import { ToastHost } from "./Toast";
+import { SchoolLogo } from "./Logo";
 import {
-  LogoMark,
   IconGraduation,
   IconChalkboard,
   IconShieldUser,
@@ -64,11 +64,8 @@ function Nav({ role }: { role: Role }) {
     <header className="sticky top-0 z-30 border-b border-[var(--border)]/70 bg-[var(--surface)]/70 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-[var(--surface)]/60">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
         <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-          <Link href={ROLE_HOME[role]} className="flex shrink-0 items-center gap-2.5">
-            <span className="text-[var(--primary)]">
-              <LogoMark size={26} />
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight">Sunbeam</span>
+          <Link href={ROLE_HOME[role]} className="flex shrink-0 items-center" aria-label="Sunbeam World School Live home">
+            <SchoolLogo variant="header" />
           </Link>
           <nav className="hidden items-center gap-0.5 md:flex">
             {NAV[role].map((item) => {
