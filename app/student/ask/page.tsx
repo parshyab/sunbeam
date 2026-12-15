@@ -18,7 +18,10 @@ interface Msg {
   content: string;
   citations?: Citation[];
   image?: string; // preview data URL (user messages)
+  illustrations?: string[]; // generated illustration data URLs (assistant messages)
 }
+
+const ILLUSTRATE_RE = /\[\[ILLUSTRATE:\s*([^\]]+)\]\]/gi;
 
 const STARTERS: Record<Mode, string[]> = {
   doubt: [
@@ -58,6 +61,7 @@ function Chat() {
   const [input, setInput] = useState("");
   const [image, setImage] = useState<(ImagePayload & { preview: string }) | null>(null);
   const [loading, setLoading] = useState(false);
+  const [drawing, setDrawing] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -132,9 +136,14 @@ function Chat() {
       const decoder = new TextDecoder();
       let buf = "";
       let raw = "";
+      let illustratePrompt: string | null = null;
 
       const render = () => {
-        const stripped = raw.replace(/^\s*\[ALERT\][ \t]*\n?/, "").replace(/\[ALERT\]/g, "").trim();
+        const stripped = raw
+          .replace(/^\s*\[ALERT\][ \t]*\n?/, "")
+          .replace(/\[ALERT\]/g, "")
+          .replace(ILLUSTRATE_RE, "")
+          .trim();
         updateLastAssistant((m) => ({ ...m, content: stripped }));
       };
 
@@ -155,6 +164,9 @@ function Chat() {
             const alert = /\[ALERT\]/.test(raw);
             const citations: Citation[] = obj.citations ?? [];
             updateLastAssistant((m) => ({ ...m, citations }));
+            const match = ILLUSTRATE_RE.exec(raw);
+            ILLUSTRATE_RE.lastIndex = 0;
+            if (match) illustratePrompt = match[1].trim();
             if (alert && currentUser?.studentId) {
               addAlert(currentUser.studentId, currentUser.name, trimmed || "(sent an image)");
             }
@@ -162,6 +174,26 @@ function Chat() {
         }
       }
       if (!raw.trim()) updateLastAssistant((m) => ({ ...m, content: "Sorry, I couldn't respond. Please try again." }));
+
+      // Generate an illustration if the tutor asked for one.
+      if (illustratePrompt) {
+        setDrawing(true);
+        try {
+          const r = await fetch("/api/illustrate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: illustratePrompt }),
+          });
+          if (r.ok) {
+            const { image: img } = (await r.json()) as { image?: string };
+            if (img) updateLastAssistant((m) => ({ ...m, illustrations: [...(m.illustrations ?? []), img] }));
+          }
+        } catch {
+          /* illustration is best-effort */
+        } finally {
+          setDrawing(false);
+        }
+      }
     } catch {
       updateLastAssistant((m) => ({ ...m, content: "Something went wrong. Please try again." }));
     } finally {
@@ -173,8 +205,9 @@ function Chat() {
 
   return (
     <PageShell>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <SectionTitle
+          className="mb-0 min-w-0 flex-1"
           title="Ask the AI tutor"
           subtitle={
             mode === "doubt"
@@ -183,12 +216,12 @@ function Chat() {
           }
         />
         {/* Mode toggle */}
-        <div className="flex rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-0.5">
+        <div className="flex h-10 w-full shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-0.5 sm:w-auto">
           {(["doubt", "learn"] as Mode[]).map((m) => (
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`flex h-full flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors sm:flex-initial ${
                 mode === m ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm" : "text-[var(--muted)]"
               }`}
             >
@@ -218,7 +251,7 @@ function Chat() {
                   </span>
                 )}
                 <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${
+                  className={`max-w-[85%] min-w-0 rounded-2xl px-4 py-2.5 ${
                     m.role === "user"
                       ? "rounded-br-md bg-[var(--primary)] text-white"
                       : "rounded-bl-md bg-[var(--surface-2)] text-[var(--foreground)]"
@@ -234,6 +267,21 @@ function Chat() {
                     ) : null
                   ) : (
                     <span className="whitespace-pre-wrap text-sm leading-relaxed">{m.content}</span>
+                  )}
+                  {m.illustrations?.map((src, ii) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={ii}
+                      src={src}
+                      alt="illustration"
+                      className="mt-3 max-h-64 w-full max-w-full rounded-lg border border-[var(--border)] bg-white object-contain"
+                    />
+                  ))}
+                  {drawing && i === messages.length - 1 && (
+                    <div className="mt-2 flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--primary)]" />
+                      Drawing an illustration…
+                    </div>
                   )}
                   {m.citations && m.citations.length > 0 && (
                     <div className="mt-3 border-t border-[var(--border)] pt-2.5">
@@ -336,9 +384,9 @@ function Chat() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={mode === "doubt" ? "Describe what you're stuck on…" : "Ask anything about your subjects…"}
-                className={inputCls}
+                className={`${inputCls} min-w-0 flex-1`}
               />
-              <Button type="submit" disabled={loading || (!input.trim() && !image)}>
+              <Button type="submit" className="shrink-0" disabled={loading || (!input.trim() && !image)}>
                 Send <IconArrowRight size={15} />
               </Button>
             </form>

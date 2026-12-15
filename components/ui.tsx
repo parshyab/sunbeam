@@ -135,9 +135,17 @@ export function PageShell({ children }: { children: ReactNode }) {
   return <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">{children}</main>;
 }
 
-export function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+export function SectionTitle({
+  title,
+  subtitle,
+  className = "",
+}: {
+  title: string;
+  subtitle?: string;
+  className?: string;
+}) {
   return (
-    <div className="mb-6">
+    <div className={`mb-6 ${className}`}>
       <h1 className="text-[1.65rem] font-semibold leading-tight tracking-tight">{title}</h1>
       {subtitle && <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{subtitle}</p>}
     </div>
@@ -164,5 +172,11 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   );
 }
 
-export const inputCls =
-  "w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-2)] transition-colors focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/40";
+const FIELD_BASE =
+  "w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-sm text-[var(--foreground)] transition-colors focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/40";
+
+/** Single-line text inputs — matches `Button` md height (h-10). */
+export const inputCls = `${FIELD_BASE} h-10 px-3 placeholder:text-[var(--muted-2)]`;
+
+/** Native `<select>` — same footprint as `inputCls`, with a consistent chevron (`select-chevron` in globals.css). */
+export const selectCls = `${inputCls} select-chevron`;
