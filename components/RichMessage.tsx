@@ -10,7 +10,7 @@ import { Mermaid } from "./Mermaid";
 /** Renders assistant messages as rich markdown with math (KaTeX) and Mermaid diagrams. */
 export function RichMessage({ content }: { content: string }) {
   return (
-    <div className="rich text-sm leading-relaxed">
+    <div className="rich max-w-full min-w-0 overflow-x-auto text-sm leading-relaxed">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex]}

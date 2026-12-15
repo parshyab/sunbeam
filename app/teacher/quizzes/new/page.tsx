@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppChrome } from "@/components/AppChrome";
-import { Badge, Button, Card, PageShell, SectionTitle, inputCls } from "@/components/ui";
+import { Badge, Button, Card, PageShell, SectionTitle, inputCls, selectCls } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { useStore } from "@/lib/store";
 import { CHAPTERS, DIFFICULTIES, DIFFICULTY_LABEL, makeId } from "@/lib/seed";
@@ -142,7 +142,7 @@ function Builder() {
     router.push("/teacher");
   }
 
-  const selectCls = inputCls;
+  const textareaCls = `${inputCls} h-auto min-h-[5.5rem] resize-y py-2`;
 
   return (
     <PageShell>
@@ -191,7 +191,7 @@ function Builder() {
                 <button
                   key={n}
                   onClick={() => setCount(n as 5 | 10)}
-                  className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                  className={`flex h-10 flex-1 items-center justify-center rounded-lg border px-3 text-sm font-medium transition-colors ${
                     count === n
                       ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
                       : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--surface-2)]"
@@ -209,7 +209,7 @@ function Builder() {
             Paste notes to base questions on <span className="font-normal text-[var(--muted)]">(optional)</span>
           </span>
           <textarea
-            className={`${selectCls} min-h-[90px] resize-y`}
+            className={textareaCls}
             placeholder="e.g. Focus on additive inverse and reciprocals; include one word problem…"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -275,7 +275,7 @@ function Builder() {
                 <textarea
                   value={q.question}
                   onChange={(e) => patchQuestion(idx, { question: e.target.value })}
-                  className={`${inputCls} mb-3 resize-y`}
+                  className={`${textareaCls} mb-3`}
                   rows={2}
                 />
 
@@ -293,7 +293,7 @@ function Builder() {
                       <input
                         value={opt}
                         onChange={(e) => patchOption(idx, oi, e.target.value)}
-                        className={`flex-1 rounded-lg border px-3 py-1.5 text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/40 ${
+                        className={`h-10 min-w-0 flex-1 rounded-lg border px-3 text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/40 ${
                           q.correctIndex === oi
                             ? "border-green-300 bg-[var(--success-soft)]"
                             : "border-[var(--border-strong)] bg-[var(--surface)]"
@@ -310,7 +310,7 @@ function Builder() {
                     value={q.explanation}
                     onChange={(e) => patchQuestion(idx, { explanation: e.target.value })}
                     rows={2}
-                    className={`${inputCls} resize-y`}
+                    className={textareaCls}
                   />
                 </label>
                 <label className="mt-2 block">

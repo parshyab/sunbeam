@@ -50,7 +50,7 @@ export function Mermaid({ chart }: { chart: string }) {
   return (
     <div
       ref={ref}
-      className="my-3 flex justify-center overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3"
+      className="my-3 flex max-w-full justify-center overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 [&_svg]:h-auto [&_svg]:max-w-full"
     />
   );
 }
